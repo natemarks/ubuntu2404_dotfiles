@@ -419,6 +419,9 @@ uninstall_neovim: ## uninstall neovim version (make uninstall_neovim VERSION=0.1
 lazygit: ## install or overwrite lazygit with the latest release (pin with VERSION=x.y.z)
 	bash scripts/install_lazygit.sh
 
+stylua: ## install or overwrite stylua with the latest release (pin with VERSION=x.y.z)
+	bash scripts/install_stylua.sh
+
 betterleaks: ## install or overwrite betterleaks with the latest release (pin with VERSION=x.y.z)
 	bash scripts/install_betterleaks.sh
 

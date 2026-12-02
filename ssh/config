@@ -27,7 +27,7 @@ Host 34.233.6.96
 # END nevergreen-docker-builder
 
 # BEGIN nevergreen-utility-instance (managed by config/utility_instance.py)
-Host 34.234.78.109
+Host 54.160.212.207
     User ubuntu
     StrictHostKeyChecking no
     UserKnownHostsFile /dev/null

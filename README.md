@@ -64,6 +64,7 @@ Run `make help` to see all available targets with descriptions.
 - **`make kubectl`** - Install kubectl
 - **`make gh`** - Install GitHub CLI
 - **`make lazygit`** - Install lazygit
+- **`make stylua`** - Install or update stylua to the latest release (pin with `VERSION=x.y.z`)
 - **`make ec2list`** - Install ec2list tool
 - **`make aws_cdk`** - Install AWS CDK (requires nodejs)
 

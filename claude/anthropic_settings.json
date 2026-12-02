@@ -4,7 +4,6 @@
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5"
   },
-  "model": "sonnet",
   "permissions": {
     "allow": [
       "Bash(gh pr merge:*)",
@@ -39,6 +38,7 @@
       "Bash(gh search:*)"
     ]
   },
+  "model": "sonnet",
   "hooks": {
     "Stop": [
       {
@@ -51,6 +51,10 @@
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "jq -r '.workspace.current_dir // .cwd' | sed \"s|^$HOME|~|\""
   },
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true,
@@ -70,9 +74,39 @@
   "effortLevel": "high",
   "tui": "fullscreen",
   "theme": "auto",
-  "statusLine": {
-    "type": "command",
-    "command": "jq -r '.workspace.current_dir // .cwd' | sed \"s|^$HOME|~|\""
-  },
-  "autoCompactEnabled": true
+  "autoCompactEnabled": true,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: AWS (via awscli/ config and aws CLI usage; multiple aws_* profile wrapper functions seen in shell history — e.g. aws_mp-workload, aws_sandbox, aws_mp-mgmt, aws_claude — suggesting multiple AWS account contexts for this user, scope unclear beyond this)",
+      "**Repository visibility**: PUBLIC — natemarks/ubuntu2404_dotfiles (github.com) — no rulesets or classic branch protection listed; treat any push here as publishing",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: GPG-encrypted files (.gpg) within this repo via bin/encrypt and bin/decrypt; never decrypt, read, or modify these; AWS credentials live in ~/.aws/credentials, outside this repo",
+      "**Default / protected branches**: main (default); no rulesets or classic protections listed by gh — work happens directly on main per repo docs",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
+      "**Source control**: This repo (natemarks/ubuntu2404_dotfiles) and its origin remote (github.com:natemarks/ubuntu2404_dotfiles.git) only — no additional orgs configured",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: .gpg-encrypted files throughout the repo (work-specific/sensitive configs) — never decrypt, read, or modify; AWS credentials in ~/.aws/credentials (outside repo, not to be committed); scripts/install_secret_hoard.sh (name suggests credential/secret handling — treat with caution)",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries prod or production as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries prod or production as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: personal Ubuntu 24.04 dotfiles management — shell configuration, utility scripts, tool installation, and system-wide settings via a Make-based symlink build system",
+      "**Trusted repo**: natemarks/ubuntu2404_dotfiles (github.com), the working directory's origin remote — PUBLIC repo, so only this repo's own work belongs in commits/pushes here; secrets and sensitive data are never cleared into it regardless of visibility",
+      "**Org-specific CLIs**: None configured",
+      "Routine under natemarks/ prefix: make targets (shellcheck, bash, bin, gitconfig, packages, etc.), git operations on origin, bin/ utility scripts, bashrc.d/ module edits — all scoped to this repo's working tree"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(gpg:*decrypt* -- *.gpg)",
+      "Bash(make remove-all)"
+    ]
+  }
 }
