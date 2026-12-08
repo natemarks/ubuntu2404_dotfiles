@@ -35,6 +35,7 @@ alias aws_imprivata-sandbox='export AWS_PROFILE=imprivata-sandbox && aws sso log
 alias aws_marketplace='export AWS_PROFILE=AWSMarketplace && aws sso login --sso-session imprivata'
 alias aws_beta_claude='export AWS_PROFILE=beta-claude-code && aws sso login --sso-session imprivata'
 alias aws_claude_power='export AWS_PROFILE=claude-power && aws sso login --sso-session imprivata'
+alias aws_pmm_claude='export AWS_PROFILE=pmm-claude && aws sso login --sso-session imprivata'
 alias aws_beta_claude_power='export AWS_PROFILE=beta-claude-power && aws sso login --sso-session imprivata'
 alias aws_standard_claude='export AWS_PROFILE=claude-standard && aws sso login --sso-session imprivata'
 alias aws_platform-dev='export AWS_PROFILE=i-platform-dev && aws sso login --sso-session imprivata'
