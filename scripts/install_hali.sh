@@ -1,51 +1,95 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Installs the hali binary from the newest local release tarball to ~/bin, overwriting any existing binary.
-# For now the tarballs come from a local checkout (override with HALI_DIST_DIR=/path/to/dist);
-# the newest hali-v*-x86_64-linux.tar.gz is picked by version, and verified against SHA256SUMS when present.
-DIST_DIR="${HALI_DIST_DIR:-${HOME}/projects/hali/dist}"
+# Installs the latest hali release by default; set VERSION=x.y.z to pin.
+REPO="natemarks/hali"
 EXECUTABLE="hali"
-INSTALL_PATH="${HOME}/bin/${EXECUTABLE}"
+INSTALL_DIR="${HOME}/bin"
+INSTALL_PATH="${INSTALL_DIR}/${EXECUTABLE}"
 
+overwrite=false
+
+usage() {
+  cat <<'EOF'
+Usage: install_hali.sh [--overwrite]
+
+Installs the latest hali release to $HOME/bin, or upgrades an older one.
+Set VERSION=x.y.z to install a specific release instead.
+
+Options:
+  --overwrite  Reinstall even if the requested version is already installed.
+  -h, --help   Show this help text.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --overwrite)
+      overwrite=true
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "ERROR: unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
+
+# hali only publishes x86_64 linux tarballs
 if [[ "$(uname -m)" != "x86_64" ]]; then
   echo "ERROR: hali tarballs are only built for x86_64 (this is $(uname -m))" >&2
   exit 1
 fi
 
-if [[ ! -d "${DIST_DIR}" ]]; then
-  echo "ERROR: dist directory not found: ${DIST_DIR}" >&2
+# the /releases/latest redirect avoids the GitHub API rate limit
+if [[ -z "${VERSION:-}" ]]; then
+  latest_url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest")"
+  VERSION="${latest_url##*/v}"
+fi
+if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "ERROR: could not determine hali version (got '${VERSION}')" >&2
   exit 1
 fi
 
-# version sort so v0.10.0 beats v0.9.0
-tarball="$(find "${DIST_DIR}" -maxdepth 1 -type f -name 'hali-v*-x86_64-linux.tar.gz' -printf '%f\n' | sort -V | tail -n 1)"
-if [[ -z "${tarball}" ]]; then
-  echo "ERROR: no hali-v*-x86_64-linux.tar.gz found in ${DIST_DIR}" >&2
-  exit 1
-fi
-
-if [[ -f "${DIST_DIR}/SHA256SUMS" ]]; then
-  if ! (cd "${DIST_DIR}" && grep " ${tarball}\$" SHA256SUMS | sha256sum --check --quiet); then
-    echo "ERROR: checksum verification failed for ${tarball}" >&2
-    exit 1
+if [[ -x "${INSTALL_PATH}" && "${overwrite}" != true ]]; then
+  installed="$("${INSTALL_PATH}" --version 2>/dev/null | awk '{print $NF}' || true)"
+  if [[ "${installed}" == "${VERSION}" ]]; then
+    echo "hali ${VERSION} already installed at ${INSTALL_PATH}. Use --overwrite to reinstall."
+    exit 0
   fi
-else
-  echo "WARNING: no SHA256SUMS in ${DIST_DIR}; skipping checksum verification" >&2
+  echo "Upgrading hali ${installed:-unknown} -> ${VERSION}"
 fi
+
+ARCHIVE="${EXECUTABLE}-v${VERSION}-x86_64-linux.tar.gz"
+BASE_URL="https://github.com/${REPO}/releases/download/v${VERSION}"
+
+mkdir -p "${INSTALL_DIR}"
 
 tmpdir="$(mktemp -d)"
-trap 'rm -rf "${tmpdir}"' EXIT
 
-# tarball layout is hali-vX.Y.Z/hali (alongside completions, man page, README)
-src="$(tar -tzf "${DIST_DIR}/${tarball}" | grep -E "^[^/]+/${EXECUTABLE}\$" | head -n 1 || true)"
-if [[ -z "${src}" ]]; then
-  echo "ERROR: ${EXECUTABLE} not found in ${tarball}" >&2
+cleanup() {
+  rm -rf "${tmpdir}"
+}
+
+trap cleanup EXIT
+
+echo "Downloading ${BASE_URL}/${ARCHIVE}"
+curl -fsSL "${BASE_URL}/${ARCHIVE}" -o "${tmpdir}/${ARCHIVE}"
+curl -fsSL "${BASE_URL}/SHA256SUMS" -o "${tmpdir}/SHA256SUMS"
+
+if ! (cd "${tmpdir}" && grep " ${ARCHIVE}\$" SHA256SUMS | sha256sum --check --quiet); then
+  echo "ERROR: checksum verification failed for ${ARCHIVE}" >&2
   exit 1
 fi
 
-tar -xzf "${DIST_DIR}/${tarball}" -C "${tmpdir}" "${src}"
-mkdir -p "$(dirname "${INSTALL_PATH}")"
+# tarball layout is hali-vX.Y.Z/hali (alongside completions, man page, README)
+src="${EXECUTABLE}-v${VERSION}/${EXECUTABLE}"
+tar -xzf "${tmpdir}/${ARCHIVE}" -C "${tmpdir}" "${src}"
 install -m 0755 "${tmpdir}/${src}" "${INSTALL_PATH}"
 
-echo "Installed ${EXECUTABLE} from ${tarball} to ${INSTALL_PATH}"
+echo "Installed ${EXECUTABLE} ${VERSION} to ${INSTALL_PATH}"
