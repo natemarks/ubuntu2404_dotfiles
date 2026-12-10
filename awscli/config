@@ -230,7 +230,7 @@ sso_role_name = AdministratorAccess
 region = us-east-2
 output = json
 
-[profile onesign-cloudops-159079727094]
+[profile devops-tools]
 sso_session = imprivata
 sso_region = us-east-1
 sso_account_id = 159079727094
