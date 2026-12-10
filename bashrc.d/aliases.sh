@@ -42,6 +42,7 @@ alias aws_standard_claude='export AWS_PROFILE=claude-standard && aws sso login -
 alias aws_platform-dev='export AWS_PROFILE=i-platform-dev && aws sso login --sso-session imprivata'
 alias aws_production='export AWS_PROFILE=production && aws sso login --sso-session imprivata'
 alias aws_pcm='export AWS_PROFILE=pcm_sandbox && aws sso login --sso-session imprivata'
+alias aws_itdr-dev='export AWS_PROFILE=itdr-dev && aws sso login --sso-session imprivata'
 alias aws_bedrock_dev='export AWS_PROFILE=bedrock-dev && aws sso login --sso-session imprivata'
 alias aws_bedrock_prod='export AWS_PROFILE=bedrock-prod && aws sso login --sso-session imprivata'
 alias aws_csva='export AWS_PROFILE=customersupport-va'

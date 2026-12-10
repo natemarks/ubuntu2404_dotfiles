@@ -398,3 +398,12 @@ sso_account_id = 301159439479
 sso_role_name = AWSAdministratorAccess
 region = us-east-1
 output = json
+
+
+[profile itdr-dev]
+sso_session = imprivata
+sso_region = us-east-1
+sso_account_id = 584140261606
+sso_role_name = AWSAdministratorAccess
+region = us-east-1
+output = json
