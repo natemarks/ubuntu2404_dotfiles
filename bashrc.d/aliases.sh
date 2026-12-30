@@ -75,3 +75,55 @@ alias txt_by_modified='find . -type f -maxdepth 1 -name "*.txt" -printf "%T@ %Tc
 alias extensions="find . -type f -maxdepth 1 | sed -n 's/..*\.//p' | sort -u"
 alias ff="yazi"
 alias pkzoom="pkill zoom"
+
+# hali + fzf pickers, from hali's docs/how-to/fzf.md (requires hali, fzf, jq)
+# Each takes extra `hali find` filters, e.g. --type How-to, --stale, --tag postgres
+# In the picker, Shift-Tab marks an entry; Enter takes every marked one
+# Pick Resources. Prints NUL-separated records: id <tab> title <tab> path
+_hali_pick() {
+    hali find --limit 100000 --json --fields id,title,path "$@" |
+        jq -j '.results[] | "\(.id)\t\(.title)\t\(.path)\u0000"' |
+        fzf --read0 --print0 --multi --delimiter '\t' --with-nth 2,3
+}
+
+# Open the picked files in your editor
+hopen() {
+    local path
+    local -a paths=()
+    while IFS=$'\t' read -r -d '' _ _ path; do paths+=("$path"); done < <(_hali_pick "$@")
+    ((${#paths[@]})) && "${EDITOR:-nvim}" "${paths[@]}"
+}
+
+# Run a hali command once per picked Resource, with its id added at the end
+_hali_each() {
+    local -a cmd=() filters=() ids=()
+    local id
+    while (($#)) && [[ $1 != -- ]]; do cmd+=("$1"); shift; done
+    shift
+    filters=("$@")
+    while IFS=$'\t' read -r -d '' id _; do ids+=("$id"); done < <(_hali_pick "${filters[@]}")
+    # A plain loop, not xargs: hali can still ask you to confirm
+    for id in "${ids[@]}"; do hali "${cmd[@]}" "$id"; done
+}
+
+hshow() { _hali_each show -- "$@"; }
+htag() { local c=$1; shift; _hali_each edit --add-tag "$c" -- "$@"; }
+huntag() { local c=$1; shift; _hali_each edit --remove-tag "$c" -- "$@"; }
+hrefresh() { _hali_each refresh -- "$@"; }
+hforget() { _hali_each forget -- "$@"; }
+
+# Pick a Concept by label or synonym, then open what is tagged with it or with a narrower one
+htopic() {
+    local id
+    id=$(hali concept list --limit 100000 --json |
+        jq -r '.results[] | [.id, .label, (.alt_labels | join(", "))] | @tsv' |
+        fzf --delimiter '\t' --with-nth 2.. | cut -f1)
+    [[ -n $id ]] && hopen --tag="$id"
+}
+
+# Pick one Resource, then open the ones related to it
+hrelated() {
+    local id
+    id=$(hali find --limit 100000 | fzf --delimiter '\t' --with-nth 2,3 | cut -f1)
+    [[ -n $id ]] && hopen --related-to "$id"
+}
